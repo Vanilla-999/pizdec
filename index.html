@@ -1,0 +1,126 @@
+, [30.12.2025 10:23]
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Трэш-База PRO 🚀</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #121212; color: #fff; text-align: center; padding: 20px; }
+  h1 { color: #ff3366; }
+  textarea { width: 80%; padding: 10px; margin: 10px 0; border-radius: 5px; border: none; }
+  button { padding: 8px 15px; margin: 5px; border-radius: 5px; border: none; background: #ff3366; color: #fff; cursor: pointer; }
+  .story { background: #333; padding: 10px; margin: 10px auto; border-radius: 5px; width: 80%; text-align: left; position: relative; }
+  .score { font-weight: bold; color: #ffcc00; }
+  .like-btn { position: absolute; right: 10px; top: 10px; background: #ffcc00; color: #000; border-radius: 3px; padding: 2px 5px; cursor: pointer; }
+  .comments { margin-top: 10px; background: #222; padding: 5px; border-radius: 5px; }
+  .comment { padding: 3px 5px; border-bottom: 1px solid #444; }
+  .comment-input { width: 70%; padding: 5px; border-radius: 5px; border: none; margin-top: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Трэш-База PRO 🎉</h1>
+<textarea id="storyInput" rows="3" placeholder="Введи историю..."></textarea><br>
+<button onclick="addStory()">Добавить историю</button>
+
+<h2>Лента трэша:</h2>
+<div id="stories"></div>
+
+<script>
+const advice = [
+  "Не зови рандомов в хату на Новый год 😎",
+  "С пивом в одно лицо — плохо закончится 😭",
+  "Спи вместо бухла, герой 🫂",
+  "Мемная рутина спасёт тебя от тильта 😂",
+  "Лучше вечер с котом, чем с трешем 🐱"
+];
+
+function getRandomScore() {
+  return Math.floor(Math.random() * 10) + 1;
+}
+
+function getRandomAdvice() {
+  return advice[Math.floor(Math.random() * advice.length)];
+}
+
+// Загрузка сохранённых историй
+function loadStories() {
+  const saved = JSON.parse(localStorage.getItem('stories')) || [];
+  saved.forEach(s => renderStory(s.text, s.score, s.advice, s.likes, s.comments));
+}
+
+// Рендер истории
+function renderStory(text, score, adviceText, likes=0, comments=[]) {
+  const storyDiv = document.createElement('div');
+  storyDiv.className = 'story';
+  storyDiv.innerHTML = 
+    <p>${text}</p>
+    <p>Уровень позора: <span class="score">${score}/10</span></p>
+    <p>Совет дня: ${adviceText}</p>
+    <button class="like-btn">❤️ ${likes}</button>
+    <div class="comments">
+      ${comments.map(c => <div class="comment">${c}</div>).join('')}
+      <input type="text" class="comment-input" placeholder="Добавить коммент...">
+      <button class="comment-btn">Коммент</button>
+    </div>
+  ;
+  const storiesContainer = document.getElementById('stories');
+  storiesContainer.prepend(storyDiv);
+
+  const likeBtn = storyDiv.querySelector('.like-btn');
+  likeBtn.addEventListener('click', () => {
+    likes++;
+    likeBtn.textContent = ❤️ ${likes};
+    saveStories();
+  });
+
+  const commentInput = storyDiv.querySelector('.comment-input');
+  const commentBtn = storyDiv.querySelector('.comment-btn');
+
+  commentBtn.addEventListener('click', () => {
+    const commentText = commentInput.value.trim();
+    if (!commentText) return;
+    comments.push(commentText);
+    const commentDiv = document.createElement('div');
+    commentDiv.className = 'comment';
+    commentDiv.textContent = commentText;
+    commentBtn.parentNode.insertBefore(commentDiv, commentInput.parentNode.nextSibling);
+    commentInput.value = '';
+    saveStories();
+  });
+}
+
+// Добавление истории
+function addStory() {
+  const input = document.getElementById('storyInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const score = getRandomScore();
+  const adviceText = getRandomAdvice();
+  renderStory(text, score, adviceText);
+  saveStories();
+  input.value = '';
+}
+
+// Сохранение всех историй
+function saveStories() {
+  const storiesDivs = document.querySelectorAll('.story');
+  const storiesArray = Array.from(storiesDivs).map(s => {
+
+, [30.12.2025 10:23]
+const text = s.querySelector('p').innerText;
+    const score = parseInt(s.querySelector('.score').innerText);
+    const adviceText = s.querySelectorAll('p')[2].innerText.replace('Совет дня: ', '');
+    const likes = parseInt(s.querySelector('.like-btn').innerText.replace('❤️ ', ''));
+    const commentsDiv = s.querySelectorAll('.comment');
+    const comments = Array.from(commentsDiv).map(c => c.textContent);
+    return { text, score, advice: adviceText, likes, comments };
+  });
+  localStorage.setItem('stories', JSON.stringify(storiesArray));
+}
+
+// Запуск
+loadStories();
+</script>
+</body>
+</html>
